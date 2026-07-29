@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumen AgentOps | Offset UV Printing MAS Dashboard</title>
+  <meta name="description" content="Multi-Agent System operations and process control dashboard for industrial Offset UV Printing presses.">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- Chart.js for high performance real-time canvas charting -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>LUMEN AGENTOPS</h1>
+        <p>Offset UV Press Multi-Agent Autonomous Process Controller</p>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <a href="/landing" style="color: var(--accent-cyan); text-decoration: none; font-size: 0.85rem; font-weight: 600; margin-right: 16px;">Landing</a>
+      <div class="health-pill">
+        <span style="font-size: 0.78rem; color: var(--text-muted);">SYSTEM HEALTH</span>
+        <span class="health-score" id="healthScore">100.0%</span>
+      </div>
+
+      <div class="status-badge OPTIMAL" id="safetyBadge">
+        <span class="status-dot"></span>
+        <span id="safetyText">OPTIMAL</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- AI Avatar Assistant -->
+  <div id="avatarAssistant" class="avatar-assistant">
+    <div class="avatar-container">
+      <div class="avatar-glow"></div>
+      <img src="/static/images/avatar.png" alt="Lumen AI Assistant" class="avatar-image" id="avatarImage" onerror="this.style.display='none'; document.getElementById('avatarFallback').style.display='flex';">
+      <div class="avatar-fallback" id="avatarFallback" style="display: none;">🤖</div>
+      <div class="avatar-status-indicator"></div>
+    </div>
+    <div class="avatar-speech-bubble" id="avatarSpeech">
+      <div class="speech-content" id="speechContent">
+        Hi! I'm Lumen, your AI assistant. Click me to chat!
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Interface -->
+  <div id="chatInterface" class="chat-interface hidden">
+    <div class="chat-header">
+      <div class="chat-header-avatar">
+        <img src="/static/images/avatar.png" alt="Lumen">
+      </div>
+      <div class="chat-header-info">
+        <h3>Lumen AI Assistant</h3>
+        <p class="chat-status">Online • Ready to help</p>
+      </div>
+      <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-message assistant">
+        <div class="message-avatar">
+          <img src="/static/images/avatar.png" alt="Lumen">
+        </div>
+        <div class="message-content">
+          <p>Hello! I'm Lumen, your intelligent UV printing assistant. I can help you with:</p>
+          <ul>
+            <li>🔍 System diagnostics and monitoring</li>
+            <li>⚡ Process optimization tips</li>
+            <li>🛠️ Troubleshooting issues</li>
+            <li>📊 Data analysis and insights</li>
+          </ul>
+          <p>How can I assist you today?</p>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-container">
+      <input 
+        type="text" 
+        class="chat-input" 
+        id="chatInput" 
+        placeholder="Type your message..."
+        onkeypress="handleChatKeyPress(event)"
+      >
+      <button class="chat-send-btn" onclick="sendChatMessage()">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Grid -->
+  <main class="dashboard-grid">
+
+    <!-- Top Telemetry Metrics Cards -->
+    <section class="metrics-section">
+      <!-- Metric 1: UV Power -->
+      <div class="metric-card uv">
+        <div class="metric-header">
+          <span class="metric-label">UV Lamp Power</span>
+          <span class="metric-sub" id="powerPct">72.0%</span>
+        </div>
+        <div class="metric-value-container">
+          <span class="metric-value" id="valPower">18.0</span>
+          <span class="metric-unit">kW</span>
+        </div>
+        <div class="metric-sub">Target: 18.0 kW (Max 25 kW)</div>
+      </div>
+
+      <!-- Metric 2: UV Irradiance -->
+      <div class="metric-card uv">
+        <div class="metric-header">
+          <span class="metric-label">UV Intensity</span>
+          <span class="metric-sub" id="lampTemp">42.0°C</span>
+        </div>
+        <div class="metric-value-container">
+          <span class="metric-value" id="valIntensity">360.0</span>
+          <span class="metric-unit">mW/cm²</span>
+        </div>
+        <div class="metric-sub">Min Safe: 300.0 mW/cm²</div>
+      </div>
+
+      <!-- Metric 3: Dampening pH -->
+      <div class="metric-card ph">
+        <div class="metric-header">
+          <span class="metric-label">Fountain Solution pH</span>
+        </div>
+        <div class="metric-value-container">
+          <span class="metric-value" id="valPh">5.15</span>
+          <span class="metric-unit">pH</span>
+        </div>
+        <div class="metric-sub">Safe Range: 4.80 - 5.50</div>
+      </div>
+
+      <!-- Metric 4: Dampening Conductivity -->
+      <div class="metric-card cond">
+        <div class="metric-header">
+          <span class="metric-label">Conductivity</span>
+        </div>
+        <div class="metric-value-container">
+          <span class="metric-value" id="valCond">1800</span>
+          <span class="metric-unit">µS/cm</span>
+        </div>
+        <div class="metric-sub">Target: 1800 µS/cm</div>
+      </div>
+
+      <!-- Metric 5: Roller Temp -->
+      <div class="metric-card temp">
+        <div class="metric-header">
+          <span class="metric-label">Roller Temperature</span>
+        </div>
+        <div class="metric-value-container">
+          <span class="metric-value" id="valRollerTemp">20.5</span>
+          <span class="metric-unit">°C</span>
+        </div>
+        <div class="metric-sub">Max Limit: 26.0 °C</div>
+      </div>
+
+      <!-- Metric 6: Press Speed -->
+      <div class="metric-card speed">
+        <div class="metric-header">
+          <span class="metric-label">Press Speed</span>
+        </div>
+        <div class="metric-value-container">
+          <span class="metric-value" id="valSpeed">12,000</span>
+          <span class="metric-unit">SPH</span>
+        </div>
+        <div class="metric-sub">Nominal SPH</div>
+      </div>
+    </section>
+
+    <!-- Left Side: Real-time Charts -->
+    <section class="charts-section">
+      <!-- Chart 1: UV Power & Irradiance -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>UV Curing & Lamp Intensity Dynamics</span>
+          <span style="font-size: 0.75rem; color: var(--accent-cyan);">Live Telemetry (5 Hz)</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="uvChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Dampening Chemistry (pH & Conductivity) -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>Dampening Solution Chemistry (pH & Conductivity)</span>
+          <span style="font-size: 0.75rem; color: var(--accent-magenta);">Water-Ink Balance</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="chemChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Side: Controls & Agent Logs -->
+    <section class="controls-section">
+      <!-- Fault Injection Panel -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>Process Fault Injection Testbed</span>
+        </div>
+        <div class="fault-buttons">
+          <button class="btn-fault" onclick="injectFault('UV_LAMP_POWER_DROP')">⚡ UV Power Drop</button>
+          <button class="btn-fault" onclick="injectFault('PH_ACID_SPIKE')">🧪 pH Acid Spike</button>
+          <button class="btn-fault" onclick="injectFault('CONDUCTIVITY_DRIFT')">💧 Cond. Drift</button>
+          <button class="btn-fault" onclick="injectFault('ROLLER_CHILLER_FAILURE')">❄️ Chiller Failure</button>
+          <button class="btn-fault" onclick="injectFault('LAMP_OVERHEAT')">🔥 Lamp Overheat</button>
+          <button class="btn-fault btn-reset" onclick="resetSimulator()">🔄 Reset System</button>
+        </div>
+      </div>
+
+      <!-- Defect Vision Inspector -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>Vision Quality Inspector</span>
+          <span id="defectConfidence" style="font-size: 0.78rem; color: var(--text-muted);">Conf: 98%</span>
+        </div>
+        <div class="vision-panel">
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">CURRENT DEFECT STATUS</div>
+            <div class="defect-badge defect-NORMAL" id="defectBadge">NORMAL</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">ACTIVE FAULT</div>
+            <div id="activeFaultLabel" style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">NONE</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autonomous Agent Decision Terminal -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>Multi-Agent Autonomous Console</span>
+          <span style="font-size: 0.75rem; color: var(--status-optimal);">Active</span>
+        </div>
+        <div class="agent-console" id="agentConsole">
+          <div class="log-entry">
+            <span class="log-time">[00:00:00]</span>
+            <span class="log-agent">[Supervisor-Agent]</span>
+            <span class="log-reason">Multi-Agent System initialized. All process control loops nominal.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

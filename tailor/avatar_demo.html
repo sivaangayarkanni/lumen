@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumen Avatar Demo - Interactive Features</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
+      color: white;
+      min-height: 100vh;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo-container {
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #00f2fe, #ff007f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #8a9bb8;
+      margin-bottom: 50px;
+      font-size: 1.2rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: #00f2fe;
+      box-shadow: 0 10px 30px rgba(0, 242, 254, 0.3);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    .feature-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #00f2fe;
+    }
+
+    .feature-desc {
+      color: #8a9bb8;
+      line-height: 1.6;
+    }
+
+    .demo-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 40px;
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #ff007f;
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .demo-btn {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #00f2fe, #4361ee);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+    }
+
+    .demo-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 20px rgba(0, 242, 254, 0.5);
+    }
+
+    .code-block {
+      background: #0a0e1a;
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      overflow-x: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+    }
+
+    .code-block code {
+      color: #00f2fe;
+    }
+
+    .preview-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      margin: 20px 0;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-preview {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00f2fe, #ff007f);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      animation: float 3s ease-in-out infinite;
+      box-shadow: 0 0 40px rgba(0, 242, 254, 0.5);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      border-radius: 20px;
+      color: #10b981;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .integration-steps {
+      list-style: none;
+      counter-reset: step-counter;
+    }
+
+    .integration-steps li {
+      counter-increment: step-counter;
+      margin-bottom: 25px;
+      padding-left: 60px;
+      position: relative;
+    }
+
+    .integration-steps li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #00f2fe, #ff007f);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #566782;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-container">
+    <h1>🤖 Lumen AI Avatar Assistant</h1>
+    <p class="subtitle">Interactive Intelligence for Your UV Printing Operations</p>
+
+    <!-- Features Grid -->
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">Smart Conversations</div>
+        <div class="feature-desc">
+          Context-aware AI responses that understand your system's current state and provide relevant insights.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Real-Time Monitoring</div>
+        <div class="feature-desc">
+          Automatically reacts to system alerts, critical events, and performance changes with proactive notifications.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <div class="feature-title">Beautiful Animations</div>
+        <div class="feature-desc">
+          Smooth floating effects, glowing auras, and interactive transitions that create an engaging user experience.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-title">System Diagnostics</div>
+        <div class="feature-desc">
+          Instant access to UV intensity, pH levels, temperature, speed, and all critical process parameters.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🛠️</div>
+        <div class="feature-title">Troubleshooting</div>
+        <div class="feature-desc">
+          Intelligent fault detection and step-by-step guidance to resolve issues quickly and efficiently.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Optimization Tips</div>
+        <div class="feature-desc">
+          Data-driven recommendations to improve performance, reduce waste, and maximize efficiency.
+        </div>
+      </div>
+    </div>
+
+    <!-- Avatar Preview -->
+    <div class="demo-section">
+      <h2 class="section-title">Avatar Preview</h2>
+      <p>Your AI assistant with futuristic design and interactive animations:</p>
+      <div class="preview-box">
+        <div class="avatar-preview">
+          🤖
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <div class="status-badge">
+          <div class="status-dot"></div>
+          <span>ONLINE & READY</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interaction Examples -->
+    <div class="demo-section">
+      <h2 class="section-title">Interaction Examples</h2>
+      <p>Try these commands when chatting with Lumen:</p>
+      
+      <div class="demo-buttons">
+        <button class="demo-btn">What's the system status?</button>
+        <button class="demo-btn">How's the UV lamp?</button>
+        <button class="demo-btn">Check pH levels</button>
+        <button class="demo-btn">Any problems?</button>
+        <button class="demo-btn">Optimize performance</button>
+        <button class="demo-btn">Help me troubleshoot</button>
+      </div>
+
+      <div class="code-block">
+<code>Sample Conversation:
+
+User: What's the system status?
+Lumen: System health is at <strong>100%</strong> with safety status: <strong>OPTIMAL</strong>. 
+       All telemetry parameters are within specification! 💚
+
+User: How's the UV lamp?
+Lumen: The current UV intensity is <strong>360.0 mW/cm²</strong>. 
+       The system maintains optimal curing power between 300-400 mW/cm². 
+       Your lamp is performing well! 💡</code>
+      </div>
+    </div>
+
+    <!-- Integration Guide -->
+    <div class="demo-section">
+      <h2 class="section-title">Quick Integration Steps</h2>
+      <ul class="integration-steps">
+        <li>
+          <strong>Save Your Avatar Image</strong><br>
+          Place your avatar.png in /static/images/ folder
+        </li>
+        <li>
+          <strong>Files Already Updated</strong><br>
+          index.html, style.css, and app.js have been modified with all avatar code
+        </li>
+        <li>
+          <strong>Start Your Server</strong><br>
+          Run your application and navigate to the dashboard
+        </li>
+        <li>
+          <strong>Test Interactions</strong><br>
+          Click the avatar, type messages, and see AI responses
+        </li>
+        <li>
+          <strong>Customize (Optional)</strong><br>
+          Edit responses in app.js or styling in style.css
+        </li>
+      </ul>
+    </div>
+
+    <!-- Features Breakdown -->
+    <div class="demo-section">
+      <h2 class="section-title">Technical Features</h2>
+      
+      <h3 style="color: #00f2fe; margin: 20px 0 10px;">Visual Effects</h3>
+      <ul style="color: #8a9bb8; line-height: 2;">
+        <li>✨ Floating animation with translateY transforms</li>
+        <li>🌟 Pulsing glow with radial gradients</li>
+        <li>💫 Smooth transitions on hover (scale, opacity)</li>
+        <li>🎭 Status indicator with blinking animation</li>
+        <li>💬 Speech bubbles with CSS triangles</li>
+      </ul>
+
+      <h3 style="color: #00f2fe; margin: 20px 0 10px;">Interactive Elements</h3>
+      <ul style="color: #8a9bb8; line-height: 2;">
+        <li>🖱️ Click to open/close chat interface</li>
+        <li>📱 Fully responsive for mobile devices</li>
+        <li>⌨️ Keyboard support (Enter to send)</li>
+        <li>📜 Auto-scrolling message history</li>
+        <li>⏳ Typing indicators during responses</li>
+      </ul>
+
+      <h3 style="color: #00f2fe; margin: 20px 0 10px;">AI Intelligence</h3>
+      <ul style="color: #8a9bb8; line-height: 2;">
+        <li>🧠 Context-aware keyword detection</li>
+        <li>📊 Real-time system data integration</li>
+        <li>⚠️ Automatic fault alerts</li>
+        <li>💡 Optimization recommendations</li>
+        <li>🔄 Dynamic response generation</li>
+      </ul>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="demo-section" style="text-align: center; background: linear-gradient(135deg, rgba(0, 242, 254, 0.1), rgba(255, 0, 127, 0.1)); border-color: rgba(0, 242, 254, 0.3);">
+      <h2 class="section-title">Ready to Deploy? 🚀</h2>
+      <p style="font-size: 1.1rem; color: #8a9bb8; margin-bottom: 30px;">
+        Follow the setup instructions and bring your AI assistant to life!
+      </p>
+      <div class="demo-buttons" style="justify-content: center;">
+        <button class="demo-btn" onclick="window.open('AVATAR_GUIDE.md')">
+          📖 Read Full Guide
+        </button>
+        <button class="demo-btn" onclick="window.open('SETUP_AVATAR_IMAGE.md')">
+          🎨 Setup Image
+        </button>
+        <button class="demo-btn" onclick="alert('Open your dashboard at http://localhost:5000')">
+          🌐 Launch Dashboard
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Lumen AI Avatar Assistant v1.0</p>
+      <p>Powered by Multi-Agent Systems & Real-Time Telemetry</p>
+    </div>
+  </div>
+
+  <script>
+    // Add click handlers to demo buttons
+    document.querySelectorAll('.demo-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (!this.onclick) {
+          alert('This is a demo. In your dashboard, this will open the chat with: "' + this.textContent + '"');
+        }
+      });
+    });
+
+    // Animate feature cards on scroll
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.feature-card, .demo-section').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(30px)';
+      el.style.transition = 'all 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

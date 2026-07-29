@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Create Avatar Placeholder</title>
+</head>
+<body>
+    <h1>Avatar Placeholder Generator</h1>
+    <p>Right-click the image below and "Save As" to: <br>
+    <code>c:\Users\Sivaangayarkanni S\tailor\static\images\avatar.png</code></p>
+    
+    <!-- SVG placeholder avatar -->
+    <svg width="500" height="500" xmlns="http://www.w3.org/2000/svg">
+        <!-- Background -->
+        <defs>
+            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#1a1f35;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#2a3241;stop-opacity:1" />
+            </linearGradient>
+            <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#00f2fe;stop-opacity:0.6" />
+                <stop offset="100%" style="stop-color:#ff007f;stop-opacity:0.6" />
+            </linearGradient>
+        </defs>
+        
+        <!-- Background circle -->
+        <circle cx="250" cy="250" r="250" fill="url(#bgGrad)"/>
+        
+        <!-- Glow effect -->
+        <circle cx="250" cy="250" r="200" fill="url(#glowGrad)" opacity="0.3"/>
+        
+        <!-- Robot head -->
+        <rect x="150" y="150" width="200" height="160" rx="20" fill="#2a3241" stroke="#00f2fe" stroke-width="3"/>
+        
+        <!-- VR Visor -->
+        <rect x="160" y="180" width="180" height="60" rx="10" fill="#00f2fe" opacity="0.7"/>
+        <rect x="165" y="185" width="170" height="50" rx="8" fill="#4361ee" opacity="0.5"/>
+        
+        <!-- Antennas -->
+        <rect x="180" y="130" width="15" height="30" rx="7" fill="#ff007f"/>
+        <circle cx="187.5" cy="125" r="8" fill="#00f2fe"/>
+        <rect x="305" y="130" width="15" height="30" rx="7" fill="#ff007f"/>
+        <circle cx="312.5" cy="125" r="8" fill="#00f2fe"/>
+        
+        <!-- Body -->
+        <rect x="170" y="310" width="160" height="120" rx="15" fill="#2a3241" stroke="#00f2fe" stroke-width="2"/>
+        
+        <!-- Circuit pattern -->
+        <path d="M 200 330 L 220 330 L 220 350 L 240 350" stroke="#00f2fe" stroke-width="2" fill="none"/>
+        <path d="M 300 330 L 280 330 L 280 350 L 260 350" stroke="#ff007f" stroke-width="2" fill="none"/>
+        <circle cx="240" cy="350" r="3" fill="#00f2fe"/>
+        <circle cx="260" cy="350" r="3" fill="#ff007f"/>
+        
+        <!-- Arms -->
+        <rect x="120" y="320" width="50" height="20" rx="10" fill="#2a3241" stroke="#ff007f" stroke-width="2"/>
+        <rect x="330" y="320" width="50" height="20" rx="10" fill="#2a3241" stroke="#ff007f" stroke-width="2"/>
+        
+        <!-- Text -->
+        <text x="250" y="470" font-family="Arial, sans-serif" font-size="24" fill="#00f2fe" text-anchor="middle" font-weight="bold">LUMEN AI</text>
+    </svg>
+    
+    <h2>Or Use This Data URL:</h2>
+    <p>Copy this and paste in browser to download:</p>
+    <textarea rows="4" cols="80" readonly onclick="this.select()">
+data:image/svg+xml,%3Csvg width='500' height='500' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%231a1f35'/%3E%3Cstop offset='100%25' style='stop-color:%232a3241'/%3E%3C/linearGradient%3E%3ClinearGradient id='glow' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%2300f2fe;stop-opacity:0.6'/%3E%3Cstop offset='100%25' style='stop-color:%23ff007f;stop-opacity:0.6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='250' cy='250' r='250' fill='url(%23bg)'/%3E%3Ccircle cx='250' cy='250' r='200' fill='url(%23glow)' opacity='0.3'/%3E%3Crect x='150' y='150' width='200' height='160' rx='20' fill='%232a3241' stroke='%2300f2fe' stroke-width='3'/%3E%3Crect x='160' y='180' width='180' height='60' rx='10' fill='%2300f2fe' opacity='0.7'/%3E%3Crect x='180' y='130' width='15' height='30' rx='7' fill='%23ff007f'/%3E%3Ccircle cx='187.5' cy='125' r='8' fill='%2300f2fe'/%3E%3Crect x='305' y='130' width='15' height='30' rx='7' fill='%23ff007f'/%3E%3Ccircle cx='312.5' cy='125' r='8' fill='%2300f2fe'/%3E%3Crect x='170' y='310' width='160' height='120' rx='15' fill='%232a3241' stroke='%2300f2fe' stroke-width='2'/%3E%3Ctext x='250' y='470' font-family='Arial' font-size='24' fill='%2300f2fe' text-anchor='middle' font-weight='bold'%3ELUMEN AI%3C/text%3E%3C/svg%3E
+    </textarea>
+
+    <h2>Instructions:</h2>
+    <ol>
+        <li>Right-click the robot image above</li>
+        <li>Select "Save Image As..."</li>
+        <li>Save as: <strong>avatar.png</strong></li>
+        <li>In folder: <strong>c:\Users\Sivaangayarkanni S\tailor\static\images\</strong></li>
+        <li>Refresh your dashboard page</li>
+    </ol>
+    
+    <p><strong>Better Option:</strong> Use your original character image (the one you shared) for much better results!</p>
+</body>
+</html>

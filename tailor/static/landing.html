@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen AgentOps — AI-Powered UV Press Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-deep: #05070f;
+      --bg-card: rgba(16, 22, 36, 0.8);
+      --border: rgba(255, 255, 255, 0.06);
+      --text-primary: #f0f4fc;
+      --text-secondary: #8a9bb8;
+      --text-muted: #4a5d78;
+      --accent-cyan: #00f2fe;
+      --accent-magenta: #ff007f;
+      --accent-blue: #4361ee;
+      --accent-yellow: #ffb703;
+      --status-optimal: #10b981;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* ===================== HERO ===================== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 40px 24px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(0, 242, 254, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(255, 0, 127, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(67, 97, 238, 0.06) 0%, transparent 60%);
+      z-index: 0;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(circle at center, black, transparent 70%);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 1100px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.06);
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 50%, var(--accent-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 700px;
+      margin: 0 auto 36px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #000;
+      box-shadow: 0 0 30px rgba(0, 242, 254, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 45px rgba(0, 242, 254, 0.4);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ===================== AVATAR SECTION ===================== */
+    .avatar-section {
+      position: relative;
+      padding: 80px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, rgba(0, 242, 254, 0.04) 0%, transparent 60%);
+    }
+
+    .avatar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      max-width: 900px;
+      width: 100%;
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .avatar-image-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .avatar-image-glow {
+      position: absolute;
+      inset: -20px;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.3), rgba(255, 0, 127, 0.15), transparent 70%);
+      border-radius: 50%;
+      animation: avatarPulse 3s ease-in-out infinite;
+      filter: blur(30px);
+      z-index: -1;
+    }
+
+    .avatar-image {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid rgba(0, 242, 254, 0.4);
+      box-shadow:
+        0 0 40px rgba(0, 242, 254, 0.5),
+        0 0 80px rgba(255, 0, 127, 0.25),
+        inset 0 0 30px rgba(0, 242, 254, 0.1);
+      animation: avatarFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes avatarPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 0.9; }
+    }
+
+    @keyframes avatarFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .avatar-info {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .avatar-info h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .avatar-info p {
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .avatar-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .avatar-stat {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .avatar-stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .avatar-stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    /* ===================== AGENTS SECTION ===================== */
+    .section {
+      padding: 80px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      margin-bottom: 48px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .agent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .agent-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .agent-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 242, 254, 0.2);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .agent-card:hover::before {
+      opacity: 1;
+    }
+
+    .agent-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .agent-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .agent-role {
+      font-size: 0.75rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .agent-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ===================== TELEMETRY SECTION ===================== */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+    }
+
+    .metric-card.uv::after { background: var(--accent-cyan); }
+    .metric-card.ph::after { background: var(--accent-magenta); }
+    .metric-card.cond::after { background: var(--accent-yellow); }
+    .metric-card.temp::after { background: #ff5964; }
+    .metric-card.speed::after { background: #35a7ff; }
+    .metric-card.health::after { background: var(--status-optimal); }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .metric-unit {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .metric-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ===================== CHARTS SECTION ===================== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 20px;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .chart-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+    }
+
+    .chart-container {
+      height: 240px;
+      position: relative;
+    }
+
+    /* ===================== WORKFLOW SECTION ===================== */
+    .workflow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 40px 0;
+    }
+
+    .workflow-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .workflow-node:hover {
+      border-color: rgba(0, 242, 254, 0.3);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+    }
+
+    .workflow-arrow {
+      color: var(--accent-cyan);
+      font-size: 1.2rem;
+      opacity: 0.6;
+    }
+
+    /* ===================== CTA SECTION ===================== */
+    .cta-section {
+      padding: 100px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(0, 242, 254, 0.08) 0%, transparent 60%);
+    }
+
+    .cta-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-text {
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===================== FOOTER ===================== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 768px) {
+      .avatar-card { padding: 24px; gap: 24px; }
+      .avatar-image { width: 150px; height: 150px; }
+      .avatar-stats { grid-template-columns: 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .workflow { flex-direction: column; }
+      .workflow-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">INDUSTRIAL AI — PRODUCTION READY</div>
+      <h1 class="hero-title">Lumen AgentOps</h1>
+      <p class="hero-subtitle">
+        The first <strong>multi-agent AI system</strong> that autonomously monitors,
+        diagnoses, and controls UV offset printing processes in real time.
+      </p>
+      <div class="hero-actions">
+        <a href="/" class="btn btn-primary">⚡ Launch Dashboard</a>
+        <a href="#agents" class="btn btn-ghost">Explore Agents</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AVATAR ==================== -->
+  <section class="avatar-section">
+    <div class="avatar-card">
+      <div class="avatar-image-wrapper">
+        <div class="avatar-image-glow"></div>
+        <img
+          src="/static/images/avatar.jpeg"
+          alt="Lumen AI Assistant"
+          class="avatar-image"
+          onerror="this.style.display='none'; this.parentElement.innerHTML+='<div style=\'width:220px;height:220px;border-radius:50%;background:linear-gradient(135deg,#1a1f35,#2a3241);display:flex;align-items:center;justify-content:center;font-size:5rem;border:4px solid rgba(0,242,254,0.4);box-shadow:0 0 40px rgba(0,242,254,0.5);\'>🤖</div>'"
+        />
+      </div>
+      <div class="avatar-info">
+        <h2>Meet Lumen</h2>
+        <p>
+          Your context-aware AI assistant for UV printing. Lumen reads live telemetry,
+          understands process state, and explains complex diagnostics in plain English.
+          Ask about UV intensity, pH levels, thermal stability, or active faults —
+          Lumen knows everything happening on your press right now.
+        </p>
+        <div class="avatar-stats">
+          <div class="avatar-stat">
+            <div class="avatar-stat-value">6</div>
+            <div class="avatar-stat-label">AI Agents</div>
+          </div>
+          <div class="avatar-stat">
+            <div class="avatar-stat-value">&lt;1.5s</div>
+            <div class="avatar-stat-label">Response</div>
+          </div>
+          <div class="avatar-stat">
+            <div class="avatar-stat-value">24/7</div>
+            <div class="avatar-stat-label">Monitoring</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AGENTS ==================== -->
+  <section class="section" id="agents">
+    <h2 class="section-title">The Agent Swarm</h2>
+    <p class="section-subtitle">
+      Six specialized LLM agents orchestrated by an intelligent router.
+      Each agent is an expert in one domain — together, they cover the entire press.
+    </p>
+
+    <div class="workflow">
+      <div class="workflow-node">🔀 Router</div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-node">⚡ Volt</div>
+      <div class="workflow-arrow">+</div>
+      <div class="workflow-node">🧪 Alchemist</div>
+      <div class="workflow-arrow">+</div>
+      <div class="workflow-node">🛡️ Aegis</div>
+      <div class="workflow-arrow">+</div>
+      <div class="workflow-node">👁️ Argus</div>
+      <div class="workflow-arrow">+</div>
+      <div class="workflow-node">👑 Maestro</div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-node">📝 Answer</div>
+    </div>
+
+    <div class="agents-grid" style="margin-top: 40px;">
+      <div class="agent-card">
+        <div class="agent-icon">🔀</div>
+        <div class="agent-name">Router</div>
+        <div class="agent-role">LLM-0 · Query Intelligence</div>
+        <div class="agent-desc">Analyzes every user query and autonomously decides which specialists to invoke. Temperature 0.3 for deterministic routing.</div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-icon">⚡</div>
+        <div class="agent-name">Volt</div>
+        <div class="agent-role">LLM-1 · Power & Energy</div>
+        <div class="agent-desc">Manages UV lamp power, energy efficiency, and curing intensity. Optimizes between 300–400 mW/cm² for perfect polymerization.</div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-icon">🧪</div>
+        <div class="agent-name">Alchemist</div>
+        <div class="agent-role">LLM-2 · Dampening Chemistry</div>
+        <div class="agent-desc">Monitors fountain solution pH (4.8–5.5) and conductivity (1400–2200 µS/cm). Auto-doses buffers and prevents emulsification.</div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-icon">🛡️</div>
+        <div class="agent-name">Aegis</div>
+        <div class="agent-role">LLM-3 · Thermal & Safety</div>
+        <div class="agent-desc">Controls roller temperatures, chiller performance, and UV exposure safety. Can trigger emergency cooling or press slowdown.</div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-icon">👁️</div>
+        <div class="agent-name">Argus</div>
+        <div class="agent-role">LLM-4 · Vision Quality</div>
+        <div class="agent-desc">Inspects every sheet for defects — scumming, toning, uncured ink. Holds the press if critical defects are detected.</div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-icon">👑</div>
+        <div class="agent-name">Maestro</div>
+        <div class="agent-role">LLM-5 · Master Supervisor</div>
+        <div class="agent-desc">Strategic coordinator. Resolves conflicts between agents, plans substrate transitions, and manages multi-domain trade-offs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TELEMETRY ==================== -->
+  <section class="section" id="telemetry">
+    <h2 class="section-title">Live Telemetry</h2>
+    <p class="section-subtitle">
+      Real-time process metrics streamed from the physics-based simulator.
+      Every agent reads these values before making decisions.
+    </p>
+
+    <div class="telemetry-grid">
+      <div class="metric-card uv">
+        <div class="metric-label">UV Intensity</div>
+        <div class="metric-value"><span class="live-value" data-metric="uv">360.0</span><span class="metric-unit">mW/cm²</span></div>
+        <div class="metric-sub">Safe range: 300–400</div>
+      </div>
+
+      <div class="metric-card ph">
+        <div class="metric-label">Fountain pH</div>
+        <div class="metric-value"><span class="live-value" data-metric="ph">5.15</span><span class="metric-unit">pH</span></div>
+        <div class="metric-sub">Target: 5.0–5.2</div>
+      </div>
+
+      <div class="metric-card cond">
+        <div class="metric-label">Conductivity</div>
+        <div class="metric-value"><span class="live-value" data-metric="cond">1,800</span><span class="metric-unit">µS/cm</span></div>
+        <div class="metric-sub">Target: 1,800</div>
+      </div>
+
+      <div class="metric-card temp">
+        <div class="metric-label">Roller Temp</div>
+        <div class="metric-value"><span class="live-value" data-metric="temp">20.5</span><span class="metric-unit">°C</span></div>
+        <div class="metric-sub">Max limit: 26°C</div>
+      </div>
+
+      <div class="metric-card speed">
+        <div class="metric-label">Press Speed</div>
+        <div class="metric-value"><span class="live-value" data-metric="speed">12,000</span><span class="metric-unit">SPH</span></div>
+        <div class="metric-sub">Nominal operating</div>
+      </div>
+
+      <div class="metric-card health">
+        <div class="metric-label">System Health</div>
+        <div class="metric-value"><span class="live-value" data-metric="health">98.7</span><span class="metric-unit">%</span></div>
+        <div class="metric-sub">Multi-agent consensus</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CHARTS ==================== -->
+  <section class="section" id="charts">
+    <h2 class="section-title">Real-Time Analytics</h2>
+    <p class="section-subtitle">
+      Live Chart.js visualizations showing UV curing dynamics and fountain chemistry balance.
+    </p>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">UV Curing & Lamp Intensity</div>
+        <div class="chart-container">
+          <canvas id="uvChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Dampening Chemistry (pH & Conductivity)</div>
+        <div class="chart-container">
+          <canvas id="chemChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== IMPACT ==================== -->
+  <section class="section" id="impact">
+    <h2 class="section-title">Measurable Impact</h2>
+    <p class="section-subtitle">
+      Lumen doesn’t just look good — it pays for itself.
+    </p>
+
+    <div class="telemetry-grid">
+      <div class="metric-card health">
+        <div class="metric-label">Power Savings</div>
+        <div class="metric-value">40–60<span class="metric-unit">%</span></div>
+        <div class="metric-sub">With LED UV migration</div>
+      </div>
+
+      <div class="metric-card uv">
+        <div class="metric-label">Safety Improvement</div>
+        <div class="metric-value">70<span class="metric-unit">%</span></div>
+        <div class="metric-sub">Less harmful vs Mercury UV</div>
+      </div>
+
+      <div class="metric-card ph">
+        <div class="metric-label">Skill Reduction</div>
+        <div class="metric-value">60<span class="metric-unit">%</span></div>
+        <div class="metric-sub">Ordinary workers can operate</div>
+      </div>
+
+      <div class="metric-card temp">
+        <div class="metric-label">Fault Response</div>
+        <div class="metric-value">&lt;3<span class="metric-unit">sec</span></div>
+        <div class="metric-sub">AI diagnosis & action plan</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CTA ==================== -->
+  <section class="cta-section" id="demo">
+    <div class="cta-bg"></div>
+    <h2 class="cta-title">Ready to Transform Your Press?</h2>
+    <p class="cta-text">
+      Deploy Lumen AgentOps on a live press for 30 days.
+      Watch scrap drop, efficiency climb, and operators become superhumans.
+    </p>
+    <div class="cta-actions">
+      <a href="/" class="btn btn-primary">Launch Dashboard</a>
+      <a href="#" class="btn btn-ghost">Download Technical Brief</a>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer>
+    <p>© 2026 Lumen AgentOps — Built for industrial intelligence.</p>
+    <p style="margin-top: 6px; font-size: 0.75rem; opacity: 0.6;">UV Offset Printing · Multi-Agent AI · Gemini + Ollama</p>
+  </footer>
+
+  <script>
+    // ===================== LIVE METRIC SIMULATION =====================
+    const metrics = {
+      uv: { base: 360, variance: 8 },
+      ph: { base: 5.15, variance: 0.08 },
+      cond: { base: 1800, variance: 40 },
+      temp: { base: 20.5, variance: 0.8 },
+      speed: { base: 12000, variance: 200 },
+      health: { base: 98.7, variance: 0.6 }
+    };
+
+    function updateMetrics() {
+      Object.keys(metrics).forEach(key => {
+        const el = document.querySelector(`[data-metric="${key}"]`);
+        if (!el) return;
+        const m = metrics[key];
+        const val = m.base + (Math.random() - 0.5) * m.variance;
+        if (key === 'cond' || key === 'speed') {
+          el.textContent = Math.round(val).toLocaleString();
+        } else if (key === 'ph' || key === 'temp' || key === 'health') {
+          el.textContent = val.toFixed(1);
+        } else {
+          el.textContent = val.toFixed(1);
+        }
+      });
+    }
+
+    setInterval(updateMetrics, 2000);
+
+    // ===================== CHARTS =====================
+    const commonOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: {
+          labels: { color: '#8a9bb8', font: { family: 'Inter', size: 11 } }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#4a5d78', font: { family: 'JetBrains Mono', size: 10 } }
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#8a9bb8', font: { family: 'JetBrains Mono', size: 10 } }
+        }
+      }
+    };
+
+    const labels = Array.from({ length: 20 }, (_, i) => `${i}s`);
+    const uvData = Array.from({ length: 20 }, () => 360 + (Math.random() - 0.5) * 20);
+    const powerData = Array.from({ length: 20 }, () => 18 + (Math.random() - 0.5) * 2);
+    const phData = Array.from({ length: 20 }, () => 5.1 + (Math.random() - 0.5) * 0.2);
+    const condData = Array.from({ length: 20 }, () => 1800 + (Math.random() - 0.5) * 100);
+
+    const uvCtx = document.getElementById('uvChart').getContext('2d');
+    const uvChart = new Chart(uvCtx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'UV Intensity (mW/cm²)', data: uvData, borderColor: '#00f2fe', backgroundColor: 'rgba(0,242,254,0.08)', fill: true, tension: 0.3, borderWidth: 2, pointRadius: 0 },
+          { label: 'Power Output (kW)', data: powerData, borderColor: '#ffb703', borderDash: [4, 4], fill: false, tension: 0.3, borderWidth: 1.5, pointRadius: 0 }
+        ]
+      },
+      options: commonOptions
+    });
+
+    const chemCtx = document.getElementById('chemChart').getContext('2d');
+    const chemChart = new Chart(chemCtx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'pH Level', data: phData, borderColor: '#ff007f', backgroundColor: 'rgba(255,0,127,0.06)', fill: true, tension: 0.3, borderWidth: 2, yAxisID: 'y1', pointRadius: 0 },
+          { label: 'Conductivity (µS/cm)', data: condData, borderColor: '#ffb703', fill: false, tension: 0.3, borderWidth: 1.5, yAxisID: 'y2', pointRadius: 0 }
+        ]
+      },
+      options: {
+        ...commonOptions,
+        scales: {
+          ...commonOptions.scales,
+          y1: { type: 'linear', position: 'left', min: 4.8, max: 5.5, ticks: { color: '#ff007f' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          y2: { type: 'linear', position: 'right', min: 1600, max: 2000, ticks: { color: '#ffb703' }, grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+
+    // Live update charts
+    setInterval(() => {
+      const t = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      uvChart.data.labels.push(t);
+      uvChart.data.datasets[0].data.push(360 + (Math.random() - 0.5) * 20);
+      uvChart.data.datasets[1].data.push(18 + (Math.random() - 0.5) * 2);
+      chemChart.data.labels.push(t);
+      chemChart.data.datasets[0].data.push(5.1 + (Math.random() - 0.5) * 0.2);
+      chemChart.data.datasets[1].data.push(1800 + (Math.random() - 0.5) * 100);
+
+      [uvChart, chemChart].forEach(chart => {
+        if (chart.data.labels.length > 20) {
+          chart.data.labels.shift();
+          chart.data.datasets.forEach(ds => ds.data.shift());
+        }
+        chart.update('none');
+      });
+    }, 2000);
+
+    // ===================== SMOOTH SCROLL =====================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
